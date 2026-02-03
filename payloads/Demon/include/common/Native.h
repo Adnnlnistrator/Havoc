@@ -2896,10 +2896,18 @@ typedef enum _PROCESS_TLS_INFORMATION_TYPE
 #define NtLastError() ( NtCurrentTeb()->LastErrorValue )
 #define NtLastStatus()	( NtCurrentTeb()->LastStatusValue )
 
+#ifdef __clang__
+#if defined(_M_X86) || !defined(_WIN64)
+#define NtCurrentPID() __readfsdword_impl(0x20)
+#else
+#define NtCurrentPID() __readgsqword_impl(0x40)
+#endif
+#else
 #if defined(_M_X86)
 #define NtCurrentPID() __readfsdword(0x20)
 #else
-#define NtCurrentPID() __readgsqword(0x20)
+#define NtCurrentPID() __readgsqword(0x40)
+#endif
 #endif
 
 #define THREAD_TERMINATE               (0x0001)  

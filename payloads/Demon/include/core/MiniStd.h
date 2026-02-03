@@ -4,8 +4,23 @@
 #include <Demon.h>
 
 #define MemCopy         __builtin_memcpy
+
+/* Clang/LLVM compatible memset using inline assembly */
+#ifdef __clang__
+static __inline__ void __stosb_impl(unsigned char *dest, unsigned char val, size_t count) {
+    __asm__ __volatile__ (
+        "rep stosb"
+        : "+D"(dest), "+c"(count)
+        : "a"(val)
+        : "memory"
+    );
+}
+#define MemSet(dest, val, count)  __stosb_impl((unsigned char*)(dest), (unsigned char)(val), (size_t)(count))
+#define MemZero( p, l )           __stosb_impl((unsigned char*)(p), 0, (size_t)(l))
+#else
 #define MemSet          __stosb
 #define MemZero( p, l ) __stosb( p, 0, l )
+#endif
 #define NO_INLINE       __attribute__ ((noinline))
 
 INT     StringCompareA( LPCSTR String1, LPCSTR String2 );

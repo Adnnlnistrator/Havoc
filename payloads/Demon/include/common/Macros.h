@@ -3,10 +3,29 @@
 
 #include <stdio.h>
 
+/* Clang/LLVM compatible TEB/PEB access */
+#ifdef __clang__
+static __inline__ unsigned long long __readgsqword_impl(unsigned long offset) {
+    unsigned long long ret;
+    __asm__ __volatile__ ("movq %%gs:%1, %0" : "=r"(ret) : "m"(*(volatile unsigned long long*)(unsigned long long)offset));
+    return ret;
+}
+static __inline__ unsigned long __readfsdword_impl(unsigned long offset) {
+    unsigned long ret;
+    __asm__ __volatile__ ("movl %%fs:%1, %0" : "=r"(ret) : "m"(*(volatile unsigned long*)(unsigned long)offset));
+    return ret;
+}
+#ifdef _WIN64
+#define PPEB_PTR __readgsqword_impl( 0x60 )
+#else
+#define PPEB_PTR __readfsdword_impl( 0x30 )
+#endif
+#else
 #ifdef _WIN64
 #define PPEB_PTR __readgsqword( 0x60 )
 #else
 #define PPEB_PTR __readfsdword( 0x30 )
+#endif
 #endif
 
 #define NT_SUCCESS(Status)              ( ( ( NTSTATUS ) ( Status ) ) >= 0 )

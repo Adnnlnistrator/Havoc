@@ -6,6 +6,27 @@
  * Most of the functions from here are from VX-Underground https://github.com/vxunderground/VX-API
  */
 
+/*
+ * Clang generates calls to memset/memcpy even when using custom macros.
+ * These implementations are needed when compiling with -nostdlib.
+ */
+void *memset(void *dest, int val, size_t len)
+{
+    unsigned char *ptr = (unsigned char*)dest;
+    while (len-- > 0)
+        *ptr++ = (unsigned char)val;
+    return dest;
+}
+
+void *memcpy(void *dest, const void *src, size_t len)
+{
+    unsigned char *d = (unsigned char*)dest;
+    const unsigned char *s = (const unsigned char*)src;
+    while (len--)
+        *d++ = *s++;
+    return dest;
+}
+
 INT StringCompareA( LPCSTR String1, LPCSTR String2 )
 {
     for (; *String1 == *String2; String1++, String2++)

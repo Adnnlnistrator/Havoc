@@ -7,6 +7,10 @@
 #include <common/Macros.h>
 #include <common/Native.h>
 
+/* Forward declarations for clang compatibility */
+INT StringCompareIW( LPWSTR String1, LPWSTR String2 );
+BOOL EndsWithIW( LPWSTR String, LPWSTR Ending );
+
 /*!
  * Extended String Hasher
  * @param String
@@ -1500,7 +1504,7 @@ PROOT_DIR listDir(
     PSUB_DIR         SubDir        = NULL;
     BOOL             IsDir         = FALSE;
     LPWSTR           Path          = NULL;
-    UINT32           PathSize      = NULL;
+    UINT32           PathSize      = 0;
     BOOL             Success       = FALSE;
 
     if ( ( ! StartPath ) || ( FilesOnly && DirsOnly ) ) {

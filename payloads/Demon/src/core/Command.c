@@ -11,6 +11,7 @@
 #include <core/Dotnet.h>
 #include <core/Kerberos.h>
 #include <core/CoffeeLdr.h>
+#include <core/Runtime.h>
 #include <inject/Inject.h>
 
 SEC_DATA DEMON_COMMAND DemonCommands[] = {
@@ -697,7 +698,7 @@ VOID CommandFS( PPARSER Parser )
             LPWSTR           Ends         = NULL;
             PDIR_OR_FILE     DirOrFile    = NULL;
             PDIR_OR_FILE     TmpDirOrFile = NULL;
-            UINT32           PathSize     = NULL;
+            UINT32           PathSize     = 0;
 
             FileExplorer = ParserGetBool( Parser );
             TargetFolder = ParserGetWString( Parser, NULL );
@@ -3469,7 +3470,7 @@ VOID CommandExit( PPARSER Parser )
      */
 
     ImageBase = Instance->Session.ModuleBase;
-    ImageSize = NULL;
+    ImageSize = 0;
 
     RopExit.ContextFlags = CONTEXT_FULL;
     Instance->Win32.RtlCaptureContext( &RopExit );

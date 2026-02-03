@@ -156,18 +156,15 @@ func NewBuilder(config BuilderConfig) *Builder {
 	}
 
 	/*
+	 * Clang/LLVM compatible flags for cross-compiling to Windows
 	 * -Os                             Optimize for space rather than speed.
 	 * -fno-asynchronous-unwind-tables Suppresses the generation of static unwind tables (as opposed to complete exception-handling code).
-	 * -masm=intel                     Use the intel assembler dialect
 	 * -fno-ident                      Ignore the #ident directive.
-	 * -fpack-struct=<number>          Set initial maximum structure member alignment.
-	 * -falign-functions=<number>      Align the start of functions to the next power-of-two greater than or equal to n, skipping up to m-1 bytes.
+	 * -fpack-struct=8                 Set initial maximum structure member alignment.
 	 * -s                              Remove all symbols
 	 * -ffunction-sections             Place each function into its own section.
 	 * -fdata-sections                 Place each global or static variable into .data.variable_name, .rodata.variable_name or .bss.variable_name.
-	 * -falign-jumps=<number>          Align branch targets to a power-of-two boundary.
 	 * -w                              Suppress warnings.
-	 * -falign-labels=<number>         Align all branch targets to a power-of-two boundary.
 	 * -fPIC                           Generate position-independent code if possible (large mode).
 	 * -Wl                             passes a comma-separated list of tokens as a space-separated list of arguments to the linker.
 	 * -s                              Remove all symbol table and relocation information from the executable.
@@ -182,19 +179,19 @@ func NewBuilder(config BuilderConfig) *Builder {
 		// debug mode includes symbols
 		builder.compilerOptions.CFlags = []string{
 			"",
-			"-Os -fno-asynchronous-unwind-tables -masm=intel",
-			"-fno-ident -fpack-struct=8 -falign-functions=1",
-			"-ffunction-sections -fdata-sections -falign-jumps=1 -w",
-			"-falign-labels=1 -fPIC",
+			"-Os -fno-asynchronous-unwind-tables",
+			"-fno-ident -fpack-struct=8",
+			"-ffunction-sections -fdata-sections -w",
+			"-fPIC",
 			"-Wl,--no-seh,--enable-stdcall-fixup,--gc-sections",
 		}
 	} else {
 		builder.compilerOptions.CFlags = []string{
 			"",
-			"-Os -fno-asynchronous-unwind-tables -masm=intel",
-			"-fno-ident -fpack-struct=8 -falign-functions=1",
-			"-s -ffunction-sections -fdata-sections -falign-jumps=1 -w",
-			"-falign-labels=1 -fPIC",
+			"-Os -fno-asynchronous-unwind-tables",
+			"-fno-ident -fpack-struct=8",
+			"-s -ffunction-sections -fdata-sections -w",
+			"-fPIC",
 			"-Wl,-s,--no-seh,--enable-stdcall-fixup,--gc-sections",
 		}
 	}
@@ -294,6 +291,10 @@ func (b *Builder) Build() bool {
 		b.compilerOptions.Config.Compiler64 = abs
 
 		CompileCommand += "\"" + b.compilerOptions.Config.Compiler64 + "\" "
+		// Add clang target for cross-compilation to Windows x64
+		if strings.Contains(b.compilerOptions.Config.Compiler64, "clang") {
+			CompileCommand += "--target=x86_64-w64-mingw32 "
+		}
 	} else {
 		abs, err := filepath.Abs(b.compilerOptions.Config.Compiler86)
 
@@ -306,6 +307,10 @@ func (b *Builder) Build() bool {
 		b.compilerOptions.Config.Compiler86 = abs
 
 		CompileCommand += "\"" + b.compilerOptions.Config.Compiler86 + "\" "
+		// Add clang target for cross-compilation to Windows x86
+		if strings.Contains(b.compilerOptions.Config.Compiler86, "clang") {
+			CompileCommand += "--target=i686-w64-mingw32 "
+		}
 	}
 
 	// add sources

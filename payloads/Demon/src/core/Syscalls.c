@@ -36,7 +36,11 @@ BOOL SysInitialize(
 #if _M_IX86
     if ( IsWoW64() )
     {
+#ifdef __clang__
+        Instance->Syscall.SysAddress = (PVOID)__readfsdword_impl(0xC0);
+#else
         Instance->Syscall.SysAddress = __readfsdword(0xC0);
+#endif
     }
 #endif
 
@@ -150,7 +154,11 @@ BOOL SysExtract(
 #if _M_IX86
                 if ( IsWoW64() )
                 {
+#ifdef __clang__
+                    *SysAddr = (PVOID)__readfsdword_impl(0xC0);
+#else
                     *SysAddr = __readfsdword(0xC0);
+#endif
                     Success  = TRUE;
                     break;
                 }
@@ -204,7 +212,7 @@ BOOL FindSsnOfHookedSyscall(
 ) {
     UINT32 SyscallSize      = 0;
     PVOID  NeighbourSyscall = NULL;
-    WORD   NeighbourSsn     = NULL;
+    WORD   NeighbourSsn     = 0;
 
     PRINTF( "The syscall at address 0x%p seems to be hooked, trying to resolve its Ssn via neighbouring syscalls...\n", Function )
 
